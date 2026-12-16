@@ -54,7 +54,7 @@ export async function DELETE(
       // Soft-archive instead of deleting to preserve historical integrity
       const archived = await prisma.wallet.update({
         where: { id },
-        data: { isArchived: true, includeInTotal: false },
+        data: { isArchived: true },
       });
       return NextResponse.json({ archived: true, wallet: archived });
     }
