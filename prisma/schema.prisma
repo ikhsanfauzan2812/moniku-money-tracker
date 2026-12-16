@@ -1,0 +1,143 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Wallet {
+  id             String   @id @default(cuid())
+  name           String
+  slug           String   @unique
+  type           String   // 'ewallet' | 'bank' | 'cash' | 'investment'
+  provider       String   // 'gopay' | 'ovo' | 'dana' | 'shopeepay' | 'linkaja' | 'bca' | 'mandiri' | 'bni' | 'bri' | 'jago' | 'seabank' | 'cash' | 'investment'
+  balance        Int      @default(0)
+  color          String
+  icon           String
+  includeInTotal Boolean  @default(true)
+  isArchived     Boolean  @default(false)
+  sortOrder      Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  transactionsFrom Transaction[]   @relation("WalletFrom")
+  transactionsTo   Transaction[]   @relation("WalletTo")
+  recurringBills   RecurringBill[]
+
+  @@map("wallets")
+}
+
+model Category {
+  id        String   @id @default(cuid())
+  name      String
+  slug      String   @unique
+  type      String   // 'expense' | 'income'
+  icon      String
+  color     String
+  parentId  String?
+  keywords  String   @default("[]") // JSON string array
+  isSystem  Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  parent         Category?       @relation("CategoryTree", fields: [parentId], references: [id], onDelete: SetNull)
+  children       Category[]      @relation("CategoryTree")
+  transactions   Transaction[]
+  budgets        Budget[]
+  recurringBills RecurringBill[]
+
+  @@map("categories")
+}
+
+model Transaction {
+  id             String   @id @default(cuid())
+  type           String   // 'expense' | 'income' | 'transfer'
+  amount         Int
+  adminFee       Int      @default(0)
+  walletId       String
+  toWalletId     String?
+  categoryId     String?
+  merchant       String?
+  note           String?
+  tags           String   @default("[]") // JSON string array
+  occurredAt     DateTime @default(now())
+  isAutoCaptured Boolean  @default(false)
+  reviewStatus   String   @default("approved") // 'approved' | 'pending' | 'rejected'
+  source         String   @default("manual") // 'manual' | 'webhook' | 'recurring'
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  wallet      Wallet       @relation("WalletFrom", fields: [walletId], references: [id], onDelete: Restrict)
+  toWallet    Wallet?      @relation("WalletTo", fields: [toWalletId], references: [id], onDelete: Restrict)
+  category    Category?    @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  webhookLogs WebhookLog[]
+
+  @@index([occurredAt(sort: Desc)])
+  @@index([walletId])
+  @@index([type, occurredAt])
+  @@index([reviewStatus])
+  @@map("transactions")
+}
+
+model Budget {
+  id             String   @id @default(cuid())
+  categoryId     String
+  month          String   // 'YYYY-MM'
+  limitAmount    Int
+  alertThreshold Int      @default(75)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@unique([categoryId, month])
+  @@map("budgets")
+}
+
+model RecurringBill {
+  id          String   @id @default(cuid())
+  title       String
+  type        String   // 'expense' | 'income'
+  amount      Int
+  walletId    String
+  categoryId  String
+  frequency   String   // 'weekly' | 'monthly' | 'yearly'
+  dayOfMonth  Int?
+  nextDueDate DateTime
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  wallet   Wallet   @relation(fields: [walletId], references: [id], onDelete: Restrict)
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+
+  @@map("recurring_bills")
+}
+
+model WebhookLog {
+  id            String   @id @default(cuid())
+  source        String
+  rawPayload    String
+  extractedText String?
+  parsedData    String?
+  status        String   // 'success' | 'failed' | 'ignored'
+  errorMessage  String?
+  transactionId String?
+  createdAt     DateTime @default(now())
+
+  transaction Transaction? @relation(fields: [transactionId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt(sort: Desc)])
+  @@map("webhook_logs")
+}
+
+model AppSettings {
+  id              String   @id @default("default")
+  webhookApiKey   String
+  defaultCurrency String   @default("IDR")
+  timezone        String   @default("Asia/Jakarta")
+  updatedAt       DateTime @updatedAt
+
+  @@map("app_settings")
+}
