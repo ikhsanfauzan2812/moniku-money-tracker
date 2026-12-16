@@ -22,7 +22,7 @@ A responsive, self-hostable personal money tracker and financial management Prog
    cp .env.example .env
    ```
 
-3. **Initialize SQLite database & seed default wallets/categories:**
+3. **Initialize Supabase PostgreSQL database & seed default wallets/categories:**
    ```bash
    npx prisma generate
    npx prisma db push

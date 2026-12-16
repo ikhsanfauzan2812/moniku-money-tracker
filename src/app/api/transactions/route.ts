@@ -45,9 +45,9 @@ export async function GET(request: NextRequest) {
 
   if (search) {
     const searchFilter: Prisma.TransactionWhereInput[] = [
-      { merchant: { contains: search } },
-      { note: { contains: search } },
-      { tags: { contains: search } },
+      { merchant: { contains: search, mode: 'insensitive' } },
+      { note: { contains: search, mode: 'insensitive' } },
+      { tags: { contains: search, mode: 'insensitive' } },
     ];
     if (where.OR) {
       where.AND = [{ OR: where.OR }, { OR: searchFilter }];

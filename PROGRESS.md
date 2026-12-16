@@ -40,6 +40,12 @@
 
 ## Session Changelog
 
+### 2026-12-16 — Connected Live Supabase PostgreSQL Database
+- Switched [prisma/schema.prisma](file:///c:/Users/USER/Documents/money-manager-pwa/prisma/schema.prisma) datasource provider from `sqlite` to `postgresql`.
+- Updated [transactions/route.ts](file:///c:/Users/USER/Documents/money-manager-pwa/src/app/api/transactions/route.ts) search filters to use `mode: 'insensitive'` for PostgreSQL and updated [health/route.ts](file:///c:/Users/USER/Documents/money-manager-pwa/src/app/api/health/route.ts).
+- Configured local `.env` (gitignored) with Supabase project `bmkaufvapxqwlwzkzpdx` via IPv4 Session Pooler (`aws-1-eu-west-1.pooler.supabase.com:5432`) and updated `.env.example` + `README.md`.
+- Pushed Prisma schema (`db push`) and seeded 11 wallets, 11 categories, sample transactions, budgets, and AppSettings into Supabase PostgreSQL (`prisma/seed.mjs`).
+
 ### 2026-12-16 — Phase 4 PWA Service Worker, Offline Support & Settings
 - Added PWA Service Worker ([public/sw.js](file:///c:/Users/USER/Documents/money-manager-pwa/public/sw.js)) with app-shell precaching, cache-first static assets, network-first read-only finance GET API fallback (excluding `/api/settings`, `/api/webhook/*`, and `/api/export` for security).
 - Added [PwaManager.tsx](file:///c:/Users/USER/Documents/money-manager-pwa/src/components/PwaManager.tsx) inside [AppShell.tsx](file:///c:/Users/USER/Documents/money-manager-pwa/src/components/AppShell.tsx) to register the Service Worker and display an offline banner when disconnected.

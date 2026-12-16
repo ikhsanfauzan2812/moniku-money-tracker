@@ -4,7 +4,7 @@ import { prisma } from '@/lib/prisma';
 export async function GET() {
   try {
     await prisma.$queryRaw`SELECT 1`;
-    return NextResponse.json({ ok: true, database: 'sqlite', timestamp: new Date().toISOString() });
+    return NextResponse.json({ ok: true, database: 'postgresql', timestamp: new Date().toISOString() });
   } catch (error) {
     return NextResponse.json(
       { ok: false, error: error instanceof Error ? error.message : 'Database error' },

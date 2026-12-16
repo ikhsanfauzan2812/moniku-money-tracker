@@ -412,7 +412,7 @@ async function main() {
     await prisma.budget.createMany({ data: sampleBudgets });
   }
 
-  console.log('Seeded MoniKu SQLite database successfully.');
+  console.log('Seeded MoniKu database successfully.');
 }
 
 main()
